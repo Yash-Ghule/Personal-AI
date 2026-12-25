@@ -6,7 +6,6 @@ import LeftSidebar from "@/components/left-sidebar"
 import ChatArea from "@/components/chat-area"
 import TodoPanel from "@/components/todo-panel"
 import { ThemeProvider } from "@/components/theme-provider"
-import { ThemeToggle } from "@/components/theme-toggle"
 import { useMediaQuery } from "@/hooks/use-media-query"
 
 export default function Home() {
@@ -42,9 +41,6 @@ export default function Home() {
 
         {/* Main Chat Area */}
         <div className="flex-1 flex flex-col h-full relative">
-          <div className="absolute top-4 right-4 z-10">
-            <ThemeToggle />
-          </div>
           <ChatArea />
         </div>
 

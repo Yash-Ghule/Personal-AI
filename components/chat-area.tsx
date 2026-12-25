@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { PanelLeft, PanelRight } from "lucide-react"
 import ChatInput from "@/components/chat-input"
 import MessageComponent from "@/components/message"
+import { ThemeToggle } from "@/components/theme-toggle"
 import { v4 as uuidv4 } from "uuid"
 import { useMediaQuery } from "@/hooks/use-media-query"
 
@@ -98,8 +99,6 @@ export default function ChatArea() {
           ? [{ role: "system", content: "You are a helpful assistant." }, ...apiMessages]
           : apiMessages
 
-      console.log("Sending messages to API:", JSON.stringify(messagesForApi))
-
       // For regular chats, send to AI API
       const response = await fetch("/api/chat", {
         method: "POST",
@@ -152,7 +151,7 @@ export default function ChatArea() {
             if (msg.id === loadingMessageId) {
               return {
                 ...msg,
-                content: `Error: ${error.message || "Failed to get response from AI"}. Please try again.`,
+                content: `Error: ${error instanceof Error ? error.message : "Failed to get response from AI"}. Please try again.`,
               }
             }
             return msg
@@ -188,16 +187,19 @@ export default function ChatArea() {
 
         <h2 className="text-lg font-semibold truncate max-w-[60%]">{currentChat?.name || "Select a chat"}</h2>
 
-        {/* Right sidebar toggle button */}
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={() => setRightSidebarOpen(!rightSidebarOpen)}
-          aria-label={rightSidebarOpen ? "Hide to-do list" : "Show to-do list"}
-          title={rightSidebarOpen ? "Hide to-do list" : "Show to-do list"}
-        >
-          <PanelRight className="h-5 w-5" />
-        </Button>
+        {/* Theme and right sidebar toggle buttons */}
+        <div className="flex gap-2">
+          <ThemeToggle />
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => setRightSidebarOpen(!rightSidebarOpen)}
+            aria-label={rightSidebarOpen ? "Hide to-do list" : "Show to-do list"}
+            title={rightSidebarOpen ? "Hide to-do list" : "Show to-do list"}
+          >
+            <PanelRight className="h-5 w-5" />
+          </Button>
+        </div>
       </div>
 
       {/* Messages area */}

@@ -3,13 +3,16 @@ import { NextResponse } from "next/server"
 // Allow streaming responses up to 30 seconds
 export const maxDuration = 30
 
+// Groq retires models regularly, so the model can be changed without a code change.
+// Current list: https://console.groq.com/docs/models
+const MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b"
+
 export async function POST(req: Request) {
   try {
     const { messages } = await req.json()
 
     // Validate messages
     if (!messages || !Array.isArray(messages) || messages.length === 0) {
-      console.error("Invalid messages format:", messages)
       return NextResponse.json(
         { error: "Invalid messages format. Messages must be a non-empty array." },
         { status: 400 },
@@ -19,12 +22,9 @@ export async function POST(req: Request) {
     // Validate each message has role and content
     for (const message of messages) {
       if (!message.role || !message.content || typeof message.content !== "string") {
-        console.error("Invalid message format:", message)
         return NextResponse.json({ error: "Each message must have a role and content string." }, { status: 400 })
       }
     }
-
-    console.log("Processing messages:", JSON.stringify(messages))
 
     // GROQ API endpoint
     const url = "https://api.groq.com/openai/v1/chat/completions"
@@ -37,8 +37,6 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "GROQ API key not configured" }, { status: 500 })
     }
 
-    console.log("Sending request to GROQ API...")
-
     const response = await fetch(url, {
       method: "POST",
       headers: {
@@ -46,17 +44,17 @@ export async function POST(req: Request) {
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: "llama3-70b-8192", // You can change this to another GROQ model
+        model: MODEL,
         messages: messages,
         temperature: 0.7,
-        max_tokens: 2048,
+        max_completion_tokens: 4096,
       }),
     })
 
     if (!response.ok) {
       const errorText = await response.text()
       console.error("Error from GROQ API:", errorText)
-      return NextResponse.json({ error: `Error from GROQ API: ${errorText}` }, { status: response.status })
+      return NextResponse.json({ error: "The AI service returned an error" }, { status: 502 })
     }
 
     const data = await response.json()
@@ -71,6 +69,6 @@ export async function POST(req: Request) {
     })
   } catch (error) {
     console.error("Error in chat API:", error)
-    return NextResponse.json({ error: "Internal server error", message: error.message }, { status: 500 })
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
   }
 }

@@ -38,12 +38,15 @@ export default function MessageComponent({ message }: MessageProps) {
               </div>
             ) : (
               <ReactMarkdown
-                className="prose dark:prose-invert max-w-none"
                 components={{
-                  code({ node, inline, className, children, ...props }) {
+                  code({ node, className, children, ref, ...props }) {
                     const match = /language-(\w+)/.exec(className || "")
 
-                    if (inline) {
+                    // react-markdown no longer passes an "inline" flag, so detect code blocks
+                    // by a language class or a line break.
+                    const isBlock = Boolean(match) || String(children).includes("\n")
+
+                    if (!isBlock) {
                       return (
                         <code className="px-1 py-0.5 rounded bg-gray-200 dark:bg-gray-800 text-sm font-mono" {...props}>
                           {children}
@@ -51,7 +54,7 @@ export default function MessageComponent({ message }: MessageProps) {
                       )
                     }
 
-                    return !inline && match ? (
+                    return match ? (
                       <div className="relative my-4 rounded-md overflow-hidden">
                         <div className="bg-gray-800 text-gray-200 text-xs py-1 px-4 font-mono">{match[1]}</div>
                         <SyntaxHighlighter
@@ -62,7 +65,6 @@ export default function MessageComponent({ message }: MessageProps) {
                             margin: 0,
                             borderRadius: "0 0 0.375rem 0.375rem",
                           }}
-                          {...props}
                         >
                           {String(children).replace(/\n$/, "")}
                         </SyntaxHighlighter>
